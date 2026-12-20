@@ -75,6 +75,7 @@ dependencies {
 
     implementation("androidx.navigation:navigation-compose:2.8.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("com.github.mik3y:usb-serial-for-android:3.8.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

@@ -141,6 +141,8 @@ fun CellularScreen(onBack: () -> Unit) {
                 item {
                     OmniCard {
                         SectionHeader("Live Signaalverloop", Icons.Default.ShowChart)
+                        val gridColor = OmniColors.Border
+                        val lineColor = OmniColors.Primary
                         Canvas(modifier = Modifier.fillMaxWidth().height(150.dp)) {
                             val w = size.width
                             val h = size.height
@@ -148,7 +150,7 @@ fun CellularScreen(onBack: () -> Unit) {
                             val maxDb = -50f
                             listOf(-60, -85, -110).forEach { db ->
                                 val y = h - ((db - minDb) / (maxDb - minDb)) * h
-                                drawLine(OmniColors.Border, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+                                drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
                             }
                             val path = Path()
                             rsrpHistory.forEachIndexed { idx, v ->
@@ -156,7 +158,7 @@ fun CellularScreen(onBack: () -> Unit) {
                                 val y = h - (((v.toFloat() - minDb) / (maxDb - minDb)).coerceIn(0f, 1f)) * h
                                 if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
                             }
-                            drawPath(path, color = OmniColors.AccentAmber, style = Stroke(width = 4f))
+                            drawPath(path, color = lineColor, style = Stroke(width = 4f))
                         }
                     }
                 }

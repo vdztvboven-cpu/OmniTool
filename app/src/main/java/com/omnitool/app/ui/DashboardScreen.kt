@@ -1,11 +1,11 @@
 package com.omnitool.app.ui
 
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.nfc.NfcAdapter
-import android.bluetooth.BluetoothManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,7 +22,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -32,81 +31,45 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.omnitool.app.BuildConfig
 import com.omnitool.app.ui.components.OmniCard
-import com.omnitool.app.ui.components.StatusPill
 import com.omnitool.app.ui.theme.OmniColors
+import com.omnitool.app.ui.theme.ThemeController
+import com.omnitool.app.ui.theme.ThemeMode
 
 data class ToolModule(
     val route: String,
     val title: String,
     val subtitle: String,
     val icon: ImageVector,
-    val accent: Color,
-    val tag: String
+    val badge: String
 )
 
 private val modules = listOf(
-    ToolModule(
-        route = "nfc",
-        title = "NFC Studio",
-        subtitle = "Raw dump, Hex editor, APDU & HCE",
-        icon = Icons.Default.Nfc,
-        accent = OmniColors.Primary,
-        tag = "PRO"
-    ),
-    ToolModule(
-        route = "wifi",
-        title = "WiFi Analyzer",
-        subtitle = "Spectrum, kanalen & signaal",
-        icon = Icons.Default.Wifi,
-        accent = OmniColors.AccentGreen,
-        tag = "2.4/5/6G"
-    ),
-    ToolModule(
-        route = "ble",
-        title = "BLE Scanner",
-        subtitle = "Devices, RSSI & GATT R/W",
-        icon = Icons.Default.Bluetooth,
-        accent = OmniColors.AccentBlue,
-        tag = "GATT"
-    ),
-    ToolModule(
-        route = "network",
-        title = "Netwerk Toolkit",
-        subtitle = "LAN, Ping, DNS, Ports, WoL",
-        icon = Icons.Default.Hub,
-        accent = OmniColors.AccentPurple,
-        tag = "6 TOOLS"
-    ),
-    ToolModule(
-        route = "cellular",
-        title = "Mobiel Signaal",
-        subtitle = "4G/5G cell, RSRP, band & buren",
-        icon = Icons.Default.CellTower,
-        accent = OmniColors.AccentAmber,
-        tag = "LTE/NR"
-    ),
-    ToolModule(
-        route = "speedtest",
-        title = "Speedtest",
-        subtitle = "Download, upload, ping & jitter",
-        icon = Icons.Default.Speed,
-        accent = OmniColors.AccentTeal,
-        tag = "LIVE"
-    )
+    ToolModule("nfc", "NFC Studio", "Raw dump, hex editor, APDU & HCE", Icons.Default.Nfc, "RF"),
+    ToolModule("wifi", "WiFi Analyzer", "Spectrum, kanalen & signaal", Icons.Default.Wifi, "2.4/5/6G"),
+    ToolModule("ble", "BLE Scanner", "Devices, RSSI & GATT R/W", Icons.Default.Bluetooth, "BT LE"),
+    ToolModule("serial", "USB Serial", "Arduino, ESP32, CH340, FTDI", Icons.Default.Usb, "UART"),
+    ToolModule("terminal", "Terminal", "Lokale shell & snelle commando's", Icons.Default.Terminal, "SH"),
+    ToolModule("network", "Netwerk Toolkit", "LAN, Ping, DNS, Ports & WoL", Icons.Default.Hub, "IP"),
+    ToolModule("cellular", "Mobiel Signaal", "4G/5G cell, RSRP & buurcellen", Icons.Default.CellTower, "LTE/NR"),
+    ToolModule("speedtest", "Speedtest", "Download, upload, ping & jitter", Icons.Default.Speed, "NET"),
+    ToolModule("hwtools", "Hardware & RF", "RF calc, codec, hash & pinouts", Icons.Default.Memory, "HW")
 )
 
 @Composable
 fun DashboardScreen(onOpenModule: (String) -> Unit) {
     val context = LocalContext.current
+    val themeMode by ThemeController.mode.collectAsState()
     val nfcAdapter = remember { NfcAdapter.getDefaultAdapter(context) }
-    val nfcStatus = when {
-        nfcAdapter == null -> "Geen NFC" to OmniColors.AccentRed
-        nfcAdapter.isEnabled -> "Actief" to OmniColors.AccentGreen
-        else -> "Uitgeschakeld" to OmniColors.AccentAmber
+
+    val nfcOk = nfcAdapter?.isEnabled == true
+    val nfcLabel = when {
+        nfcAdapter == null -> "N/A"
+        nfcOk -> "Aan"
+        else -> "Uit"
     }
-    val wifiStatus = remember { readWifiBadge(context) }
-    val bleStatus = remember { readBleBadge(context) }
-    val netType = remember { readNetworkType(context) }
+    val wifiOk = remember { isWifiEnabled(context) }
+    val bleOk = remember { isBleEnabled(context) }
+    val netLabel = remember { readNetworkType(context) }
 
     Column(
         modifier = Modifier
@@ -116,11 +79,11 @@ fun DashboardScreen(onOpenModule: (String) -> Unit) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item(span = { GridItemSpan(2) }) {
-                Column(modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) {
+                Column(modifier = Modifier.padding(top = 6.dp, bottom = 6.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -128,39 +91,56 @@ fun DashboardScreen(onOpenModule: (String) -> Unit) {
                     ) {
                         Column {
                             Text(
-                                text = "OMNITOOL",
+                                text = "OmniTool",
                                 fontSize = 26.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                letterSpacing = 2.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.5).sp,
                                 color = OmniColors.TextPrimary
                             )
                             Text(
-                                text = "RF, NFC & Network Hardware Suite",
+                                text = "Hardware, RF & Network Suite · v${BuildConfig.VERSION_NAME}",
                                 fontSize = 12.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = OmniColors.Primary
+                                color = OmniColors.TextSecondary
                             )
                         }
-                        StatusPill(
-                            text = "v${BuildConfig.VERSION_NAME}",
-                            color = OmniColors.Primary
-                        )
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = OmniColors.Surface,
+                            border = BorderStroke(1.dp, OmniColors.Border),
+                            modifier = Modifier.clickable { ThemeController.toggle(context) }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (themeMode == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                    contentDescription = "Thema wisselen",
+                                    tint = OmniColors.TextPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = if (themeMode == ThemeMode.DARK) "Wit" else "Zwart",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = OmniColors.TextPrimary
+                                )
+                            }
+                        }
                     }
+
                     Spacer(Modifier.height(14.dp))
 
-                    // Hardware status strip
-                    OmniCard(
-                        borderColor = OmniColors.Border,
-                        containerColor = OmniColors.Surface
-                    ) {
+                    OmniCard {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            MiniStatusItem("NFC", nfcStatus.first, nfcStatus.second)
-                            MiniStatusItem("WiFi", wifiStatus.first, wifiStatus.second)
-                            MiniStatusItem("BLE", bleStatus.first, bleStatus.second)
-                            MiniStatusItem("Link", netType.first, netType.second)
+                            StatusItem("NFC", nfcLabel, nfcOk)
+                            StatusItem("WiFi", if (wifiOk) "Aan" else "Uit", wifiOk)
+                            StatusItem("BLE", if (bleOk) "Aan" else "Uit", bleOk)
+                            StatusItem("Netwerk", netLabel, netLabel != "Offline")
                         }
                     }
                 }
@@ -168,11 +148,11 @@ fun DashboardScreen(onOpenModule: (String) -> Unit) {
 
             item(span = { GridItemSpan(2) }) {
                 Text(
-                    text = "MODULES",
+                    text = "TOOLS",
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.4.sp,
-                    color = OmniColors.TextSecondary,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.sp,
+                    color = OmniColors.TextMuted,
                     modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
                 )
             }
@@ -182,49 +162,27 @@ fun DashboardScreen(onOpenModule: (String) -> Unit) {
             }
 
             item(span = { GridItemSpan(2) }) {
-                Spacer(Modifier.height(4.dp))
-                OmniCard(
-                    borderColor = OmniColors.Primary.copy(alpha = 0.25f),
-                    containerColor = OmniColors.SurfaceElevated
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = OmniColors.Primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = "Tip: Open NFC Studio en houd een tag tegen de achterkant van je toestel voor raw hex-analyse, NDEF/block-editing of APDU-communicatie.",
-                            fontSize = 12.sp,
-                            color = OmniColors.TextSecondary,
-                            lineHeight = 16.sp
-                        )
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
             }
         }
     }
 }
 
 @Composable
-private fun MiniStatusItem(label: String, value: String, color: Color) {
+private fun StatusItem(label: String, value: String, ok: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = label,
             fontSize = 10.sp,
-            fontFamily = FontFamily.Monospace,
             color = OmniColors.TextMuted
         )
         Spacer(Modifier.height(2.dp))
         Text(
             text = value,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
             fontFamily = FontFamily.Monospace,
-            color = color
+            color = if (ok) OmniColors.TextPrimary else OmniColors.TextMuted
         )
     }
 }
@@ -234,93 +192,85 @@ private fun ToolTile(tool: ToolModule, onClick: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .height(152.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .height(132.dp)
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         color = OmniColors.Surface,
-        border = BorderStroke(1.dp, tool.accent.copy(alpha = 0.30f))
+        border = BorderStroke(1.dp, OmniColors.Border)
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            tool.accent.copy(alpha = 0.12f),
-                            OmniColors.Surface
-                        )
-                    )
-                )
-                .padding(14.dp)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(OmniColors.SurfaceElevated),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(tool.accent.copy(alpha = 0.18f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = tool.icon,
-                            contentDescription = tool.title,
-                            tint = tool.accent,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                    StatusPill(text = tool.tag, color = tool.accent)
+                    Icon(
+                        imageVector = tool.icon,
+                        contentDescription = tool.title,
+                        tint = OmniColors.TextPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
+                Text(
+                    text = tool.badge,
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Medium,
+                    color = OmniColors.TextMuted
+                )
+            }
 
-                Column {
-                    Text(
-                        text = tool.title,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        color = OmniColors.TextPrimary
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        text = tool.subtitle,
-                        fontSize = 11.sp,
-                        lineHeight = 14.sp,
-                        color = OmniColors.TextSecondary,
-                        maxLines = 2
-                    )
-                }
+            Column {
+                Text(
+                    text = tool.title,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 15.sp,
+                    color = OmniColors.TextPrimary
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = tool.subtitle,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    color = OmniColors.TextSecondary,
+                    maxLines = 2
+                )
             }
         }
     }
 }
 
-private fun readWifiBadge(context: Context): Pair<String, Color> {
+private fun isWifiEnabled(context: Context): Boolean {
     val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-        ?: return "N/A" to OmniColors.AccentRed
-    return if (wm.isWifiEnabled) "Aan" to OmniColors.AccentGreen else "Uit" to OmniColors.AccentAmber
+    return wm?.isWifiEnabled == true
 }
 
-private fun readBleBadge(context: Context): Pair<String, Color> {
+private fun isBleEnabled(context: Context): Boolean {
     val bm = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-    val adapter = bm?.adapter ?: return "N/A" to OmniColors.AccentRed
-    return if (adapter.isEnabled) "Aan" to OmniColors.AccentGreen else "Uit" to OmniColors.AccentAmber
+    return bm?.adapter?.isEnabled == true
 }
 
-private fun readNetworkType(context: Context): Pair<String, Color> {
+private fun readNetworkType(context: Context): String {
     val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        ?: return "Offline" to OmniColors.AccentRed
-    val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "Offline" to OmniColors.AccentRed
+        ?: return "Offline"
+    val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return "Offline"
     return when {
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "WiFi" to OmniColors.Primary
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobiel" to OmniColors.AccentAmber
-        caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ETH" to OmniColors.AccentGreen
-        else -> "Online" to OmniColors.AccentGreen
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "WiFi"
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobiel"
+        caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ETH"
+        else -> "Online"
     }
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arduino (Uno, Mega, Leonardo, Nano Every, etc.) -->
+    <usb-device vendor-id="9025" />
+    <!-- FTDI (FT232R, FT232H, FT2232, FT4232, FT230X) -->
+    <usb-device vendor-id="1027" />
+    <!-- Silicon Labs CP210x (ESP32, NodeMCU, etc.) -->
+    <usb-device vendor-id="4292" />
+    <!-- QinHeng CH340 / CH341 / CH9102 -->
+    <usb-device vendor-id="6790" />
+    <!-- Prolific PL2303 -->
+    <usb-device vendor-id="1659" />
+    <!-- Espressif Systems (ESP32-S2/S3/C3 native USB CDC) -->
+    <usb-device vendor-id="12346" />
+    <!-- Raspberry Pi (Pico / RP2040) -->
+    <usb-device vendor-id="11914" />
+    <!-- STMicroelectronics (STM32 VCP / ST-Link) -->
+    <usb-device vendor-id="1155" />
+    <!-- Teensy (PJRC) -->
+    <usb-device vendor-id="5824" />
+    <!-- Cypress / Nordic / Flipper Zero -->
+    <usb-device vendor-id="1155" product-id="22336" />
+</resources>

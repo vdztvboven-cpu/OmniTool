@@ -236,7 +236,7 @@ fun SpeedtestScreen(onBack: () -> Unit) {
                         onClick = { if (!running) startTest() },
                         enabled = !running,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = OmniColors.AccentTeal, contentColor = Color.Black)
+                        colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = OmniColors.OnPrimary)
                     ) {
                         Icon(Icons.Default.PlayArrow, null)
                         Spacer(Modifier.width(6.dp))
@@ -253,6 +253,7 @@ fun SpeedtestScreen(onBack: () -> Unit) {
                 item {
                     OmniCard {
                         SectionHeader("Live Throughput Grafiek (Mbps)", Icons.Default.ShowChart)
+                        val lineColor = OmniColors.Primary
                         Canvas(modifier = Modifier.fillMaxWidth().height(120.dp)) {
                             val w = size.width
                             val h = size.height
@@ -263,7 +264,7 @@ fun SpeedtestScreen(onBack: () -> Unit) {
                                 val y = h - ((v / maxVal).toFloat().coerceIn(0f, 1f)) * h
                                 if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
                             }
-                            drawPath(path, color = OmniColors.AccentTeal, style = Stroke(width = 4f))
+                            drawPath(path, color = lineColor, style = Stroke(width = 4f))
                         }
                     }
                 }
@@ -275,7 +276,7 @@ fun SpeedtestScreen(onBack: () -> Unit) {
                     OmniCard {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(item.timestamp, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = OmniColors.TextMuted)
-                            Text("↓ %.1f  ↑ %.1f Mbps".format(item.downloadMbps, item.uploadMbps), fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = OmniColors.AccentTeal)
+                            Text("↓ %.1f  ↑ %.1f Mbps".format(item.downloadMbps, item.uploadMbps), fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, color = OmniColors.TextPrimary)
                         }
                         Text("Ping %.1f ms · Jitter %.1f ms".format(item.pingMs, item.jitterMs), fontSize = 11.sp, color = OmniColors.TextSecondary)
                     }
@@ -296,12 +297,13 @@ private fun MetricBox(label: String, value: String, color: Color) {
 @Composable
 private fun SpeedGauge(mbps: Double, color: Color, modifier: Modifier) {
     val fraction = (mbps / 250.0).toFloat().coerceIn(0f, 1f)
+    val trackColor = OmniColors.SurfaceHighlight
     Canvas(modifier = modifier) {
         val stroke = 16f
         val inset = stroke / 2f
         val sz = Size(size.width - stroke, size.height - stroke)
         drawArc(
-            color = OmniColors.SurfaceHighlight,
+            color = trackColor,
             startAngle = 135f,
             sweepAngle = 270f,
             useCenter = false,

@@ -252,8 +252,8 @@ fun PermissionBanner(
             Button(
                 onClick = onRequest,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = OmniColors.AccentAmber,
-                    contentColor = Color.Black
+                    containerColor = OmniColors.Primary,
+                    contentColor = OmniColors.OnPrimary
                 ),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 shape = RoundedCornerShape(8.dp)

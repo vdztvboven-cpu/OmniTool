@@ -6,25 +6,34 @@ import android.nfc.Tag
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.omnitool.app.ble.BleScannerScreen
 import com.omnitool.app.cellular.CellularScreen
+import com.omnitool.app.hwtools.HardwareRfScreen
 import com.omnitool.app.network.NetworkToolkitScreen
 import com.omnitool.app.nfc.NfcSessionManager
 import com.omnitool.app.nfc.NfcStudioScreen
+import com.omnitool.app.serial.SerialMonitorScreen
 import com.omnitool.app.speedtest.SpeedtestScreen
+import com.omnitool.app.terminal.TerminalScreen
 import com.omnitool.app.ui.DashboardScreen
 import com.omnitool.app.ui.theme.OmniColors
 import com.omnitool.app.ui.theme.OmniToolTheme
+import com.omnitool.app.ui.theme.ThemeController
+import com.omnitool.app.ui.theme.ThemeMode
 import com.omnitool.app.wifi.WifiAnalyzerScreen
 
 class MainActivity : ComponentActivity() {
@@ -38,7 +47,25 @@ class MainActivity : ComponentActivity() {
         handleNfcIntent(intent)
 
         setContent {
-            OmniToolTheme {
+            val themeMode by ThemeController.mode.collectAsState()
+            val isDark = themeMode == ThemeMode.DARK
+
+            LaunchedEffect(isDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (isDark) {
+                        SystemBarStyle.dark(android.graphics.Color.BLACK)
+                    } else {
+                        SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE)
+                    },
+                    navigationBarStyle = if (isDark) {
+                        SystemBarStyle.dark(android.graphics.Color.BLACK)
+                    } else {
+                        SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE)
+                    }
+                )
+            }
+
+            OmniToolTheme(darkTheme = isDark) {
                 Surface(
                     modifier = Modifier
                         .fillMaxSize()
@@ -73,9 +100,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (readerModeActive) {
-            enableReaderModeInternal()
-        }
+        if (readerModeActive) enableReaderModeInternal()
     }
 
     override fun onPause() {
@@ -136,6 +161,12 @@ private fun OmniToolNavHost(onEnableNfcReader: (Boolean) -> Unit) {
         composable("ble") {
             BleScannerScreen(onBack = { navController.popBackStack() })
         }
+        composable("serial") {
+            SerialMonitorScreen(onBack = { navController.popBackStack() })
+        }
+        composable("terminal") {
+            TerminalScreen(onBack = { navController.popBackStack() })
+        }
         composable("network") {
             NetworkToolkitScreen(onBack = { navController.popBackStack() })
         }
@@ -144,6 +175,9 @@ private fun OmniToolNavHost(onEnableNfcReader: (Boolean) -> Unit) {
         }
         composable("speedtest") {
             SpeedtestScreen(onBack = { navController.popBackStack() })
+        }
+        composable("hwtools") {
+            HardwareRfScreen(onBack = { navController.popBackStack() })
         }
     }
 }

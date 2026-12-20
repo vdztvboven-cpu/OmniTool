@@ -54,16 +54,6 @@ data class WifiNetworkInfo(
     val capabilities: String
 )
 
-private val apPalette = listOf(
-    OmniColors.Primary,
-    OmniColors.AccentGreen,
-    OmniColors.AccentAmber,
-    OmniColors.AccentPurple,
-    OmniColors.AccentBlue,
-    OmniColors.AccentTeal,
-    OmniColors.AccentRed
-)
-
 @SuppressLint("MissingPermission")
 @Composable
 fun WifiAnalyzerScreen(onBack: () -> Unit) {
@@ -416,6 +406,17 @@ private fun ChannelSpectrumChart(networks: List<WifiNetworkInfo>, band: String, 
     val minDb = -100f
     val maxDb = -30f
 
+    val apPalette = listOf(
+        OmniColors.Primary,
+        OmniColors.TextSecondary,
+        OmniColors.AccentGreen,
+        OmniColors.AccentAmber,
+        OmniColors.TextMuted,
+        OmniColors.AccentRed
+    )
+    val gridColor = OmniColors.Border
+    val axisColor = OmniColors.TextMuted
+
     Column {
         Canvas(modifier = modifier) {
             val w = size.width
@@ -426,7 +427,7 @@ private fun ChannelSpectrumChart(networks: List<WifiNetworkInfo>, band: String, 
             // Horizontal dBm grid
             listOf(-40, -60, -80, -100).forEach { db ->
                 val y = bottom - ((db - minDb) / (maxDb - minDb)) * chartH
-                drawLine(OmniColors.Border, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+                drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
             }
 
             // Draw bell/trapezoid curve per AP
@@ -453,10 +454,10 @@ private fun ChannelSpectrumChart(networks: List<WifiNetworkInfo>, band: String, 
                     addPath(strokePath)
                     close()
                 }
-                drawPath(fillPath, color = color.copy(alpha = 0.14f))
+                drawPath(fillPath, color = color.copy(alpha = 0.12f))
                 drawPath(strokePath, color = color, style = Stroke(width = 2.5f))
             }
-            drawLine(OmniColors.TextMuted, Offset(0f, bottom), Offset(w, bottom), strokeWidth = 1.5f)
+            drawLine(axisColor, Offset(0f, bottom), Offset(w, bottom), strokeWidth = 1.5f)
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -472,6 +473,8 @@ private fun ChannelSpectrumChart(networks: List<WifiNetworkInfo>, band: String, 
 
 @Composable
 private fun RssiLineChart(values: List<Int>, modifier: Modifier) {
+    val gridColor = OmniColors.Border
+    val lineColor = OmniColors.Primary
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -480,7 +483,7 @@ private fun RssiLineChart(values: List<Int>, modifier: Modifier) {
 
         listOf(-40, -60, -80).forEach { db ->
             val y = h - ((db - minDb) / (maxDb - minDb)) * h
-            drawLine(OmniColors.Border, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+            drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = 1f)
         }
 
         val path = Path()
@@ -489,7 +492,7 @@ private fun RssiLineChart(values: List<Int>, modifier: Modifier) {
             val y = h - (((v.toFloat() - minDb) / (maxDb - minDb)).coerceIn(0f, 1f)) * h
             if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        drawPath(path, color = OmniColors.AccentGreen, style = Stroke(width = 4f))
+        drawPath(path, color = lineColor, style = Stroke(width = 4f))
     }
 }
 

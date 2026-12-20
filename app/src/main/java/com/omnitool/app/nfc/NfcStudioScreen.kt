@@ -267,10 +267,10 @@ private fun NfcScanTab(statusMessage: String, onJumpToApdu: () -> Unit) {
                         },
                         enabled = !dumping,
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = Color.Black)
+                        colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = OmniColors.OnPrimary)
                     ) {
                         if (dumping) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.Black)
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = OmniColors.OnPrimary)
                         } else {
                             Icon(Icons.Default.Download, null, Modifier.size(18.dp))
                         }
@@ -533,7 +533,7 @@ private fun NfcEditorTab() {
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = OmniColors.OnPrimary)
                 ) {
                     Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -582,7 +582,7 @@ private fun NfcEditorTab() {
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = OmniColors.AccentGreen, contentColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = OmniColors.OnPrimary)
                 ) {
                     Icon(Icons.Default.EditNote, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -703,7 +703,7 @@ private fun NfcApduTab() {
                         }
                     },
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = OmniColors.OnPrimary)
                 ) {
                     Icon(Icons.Default.Send, null, Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))

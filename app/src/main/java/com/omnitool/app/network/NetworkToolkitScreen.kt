@@ -160,8 +160,8 @@ private fun LanScannerTab() {
                         },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (scanning) OmniColors.AccentRed else OmniColors.AccentPurple,
-                            contentColor = Color.White
+                            containerColor = if (scanning) OmniColors.AccentRed else OmniColors.Primary,
+                            contentColor = if (scanning) Color.White else OmniColors.OnPrimary
                         )
                     ) {
                         Text(if (scanning) "Stop Scan" else "Start LAN Scan", fontWeight = FontWeight.Bold)
@@ -436,7 +436,7 @@ private fun WakeOnLanTab() {
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = OmniColors.AccentGreen, contentColor = Color.Black)
+                colors = ButtonDefaults.buttonColors(containerColor = OmniColors.Primary, contentColor = OmniColors.OnPrimary)
             ) {
                 Text("Magic Packet versturen", fontWeight = FontWeight.Bold)
             }
