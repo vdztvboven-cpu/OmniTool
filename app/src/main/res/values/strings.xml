@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">OmniTool</string>
+    <string name="hce_service_desc">OmniTool HCE Emulator (ISO-DEP / Type 4 NDEF)</string>
+</resources>
